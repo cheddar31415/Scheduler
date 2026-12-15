@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip Availability Planner</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --peak-ring: #f59e0b;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Header & Trip Title */
+    .header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 280px;
+    }
+
+    .trip-title-input {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 6px 10px;
+      width: 100%;
+      max-width: 440px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .trip-title-input:hover,
+    .trip-title-input:focus {
+      outline: none;
+      background: #f9fafb;
+      border-color: var(--border);
+    }
+
+    .year-select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-share {
+      background: #111827;
+      color: #fff;
+    }
+
+    .btn-share:hover {
+      background: #1f2937;
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+    }
+
+    .btn-ghost:hover {
+      background: #f3f4f6;
+      color: var(--text);
+    }
+
+    /* Share Notice Banner */
+    .share-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .share-banner.visible {
+      display: flex;
+    }
+
+    /* Participants Bar */
+    .participants-section {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .participants-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      border-color: #9ca3af;
+    }
+
+    .pill.active-all {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .pill.active-person {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .pill .count-tag {
+      font-size: 0.75rem;
+      opacity: 0.85;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .pill.active-all .count-tag,
+    .pill.active-person .count-tag {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .pill-edit-btn {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-size: 0.82rem;
+      color: inherit;
+      opacity: 0.75;
+      border-radius: 4px;
+    }
+
+    .pill-edit-btn:hover {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    /* Editor Bar */
+    .editor-card {
+      display: none;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .editor-card.visible {
+      display: block;
+    }
+
+    .editor-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .editor-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex: 1 1 260px;
+    }
+
+    .name-input {
+      padding: 9px 12px;
+      border: 1.5px solid #93c5fd;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #fff;
+      min-width: 190px;
+      flex: 1 1 190px;
+      max-width: 280px;
+    }
+
+    .name-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .editor-hint {
+      font-size: 0.85rem;
+      color: #1e40af;
+      margin-top: 8px;
+    }
+
+    /* Filter Status Banner */
+    .filter-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .filter-banner.visible {
+      display: flex;
+    }
+
+    /* Responsive Calendars Grid: Horizontal on PC, Vertical on Phone */
+    .calendars-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .calendars-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .month-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .month-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .month-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      user-select: none;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.08s, border-color 0.12s, background-color 0.15s;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .day-cell:not(.empty):hover {
+      border-color: #6b7280;
+    }
+
+    .day-num {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .day-count {
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    /* Peak overlap highlight */
+    .day-cell.peak-day {
+      box-shadow: inset 0 0 0 2px var(--peak-ring);
+    }
+
+    /* Selected day in Edit Mode */
+    .day-cell.edit-selected {
+      background: var(--accent) !important;
+      border-color: #1d4ed8 !important;
+      color: #fff !important;
+    }
+
+    /* Single Person Filter Mode */
+    .day-cell.person-yes {
+      background: var(--accent) !important;
+      border-color: #1d4ed8 !important;
+      color: #fff !important;
+    }
+
+    .day-cell.person-no {
+      background: #f9fafb !important;
+      color: #9ca3af !important;
+      border-color: #f3f4f6 !important;
+    }
+
+    /* Active inspected day */
+    .day-cell.inspected {
+      outline: 2.5px solid #111827;
+      outline-offset: 1px;
+    }
+
+    /* Legend & Day Inspector */
+    .bottom-panel {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .day-detail {
+      font-size: 0.9rem;
+      color: var(--text);
+      flex: 1 1 320px;
+    }
+
+    .day-detail strong {
+      color: var(--primary);
+    }
+
+    .tag-list {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-left: 6px;
+    }
+
+    .mini-tag {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .mini-tag.unavailable {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div class="top-bar">
+        <div class="title-group">
+          <input
+            id="tripNameInput"
+            class="trip-title-input"
+            type="text"
+            maxlength="60"
+            placeholder="Name your trip (e.g. Winter Cabin Trip)..."
+            aria-label="Trip name"
+          />
+          <select id="yearSelect" class="year-select" aria-label="Trip year"></select>
+        </div>
+        <div class="actions-group">
+          <button id="addAvailBtn" class="btn-primary">+ Add Availability</button>
+          <button id="copyLinkBtn" class="btn-share">Copy Link for Chat</button>
+        </div>
+      </div>
+
+      <div id="shareBanner" class="share-banner">
+        <span>Updated! Copy this link and paste it back into your group chat so everyone sees the latest dates.</span>
+        <button id="bannerCopyBtn" class="btn-primary" style="padding: 6px 12px; font-size: 0.82rem;">Copy Link</button>
+      </div>
+
+      <div class="participants-section">
+        <div class="participants-label">
+          <span>People (click a name to view only their dates)</span>
+          <span id="summaryStats"></span>
+        </div>
+        <div id="participantsPills" class="pills-wrap"></div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Availability Drawer -->
+    <div id="editorCard" class="editor-card">
+      <div class="editor-row">
+        <div class="editor-inputs">
+          <input
+            id="personNameInput"
+            class="name-input"
+            type="text"
+            maxlength="24"
+            placeholder="Your name..."
+            aria-label="Your name"
+          />
+          <button id="selectWeekendsBtn" class="btn-secondary" type="button">Select Fri–Sun</button>
+          <button id="clearSelectionBtn" class="btn-secondary" type="button">Clear</button>
+        </div>
+        <div class="actions-group">
+          <button id="deletePersonBtn" class="btn-ghost" type="button" style="color: var(--danger); display: none;">Delete</button>
+          <button id="cancelEditBtn" class="btn-secondary" type="button">Cancel</button>
+          <button id="saveAvailBtn" class="btn-primary" type="button">Save Dates</button>
+        </div>
+      </div>
+      <div class="editor-hint">
+        Click or drag across dates on January &amp; February below to mark when you're free.
+      </div>
+    </div>
+
+    <!-- Single-Person Filter Notice -->
+    <div id="filterBanner" class="filter-banner">
+      <span id="filterBannerText"></span>
+      <div class="actions-group">
+        <button id="editFilteredPersonBtn" class="btn-secondary" type="button" style="padding: 5px 10px; font-size: 0.82rem;">Edit Dates</button>
+        <button id="resetFilterBtn" class="btn-primary" type="button" style="padding: 5px 10px; font-size: 0.82rem;">Show Everyone</button>
+      </div>
+    </div>
+
+    <!-- January & February Calendars -->
+    <div class="calendars-grid">
+      <div class="month-card">
+        <div class="month-header">
+          <span id="janTitle" class="month-title">January</span>
+        </div>
+        <div class="weekdays">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+        <div id="janGrid" class="days-grid"></div>
+      </div>
+
+      <div class="month-card">
+        <div class="month-header">
+          <span id="febTitle" class="month-title">February</span>
+        </div>
+        <div class="weekdays">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+        <div id="febGrid" class="days-grid"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Legend & Day Breakdown -->
+    <div class="bottom-panel">
+      <div class="day-detail" id="dayDetail">
+        Click any date on the calendar to see who is free.
+      </div>
+      <div class="legend" title="Heatmap intensity">
+        <span>0</span>
+        <div class="legend-swatch" style="background: #fafafa;"></div>
+        <div class="legend-swatch" style="background: #d1fae5;"></div>
+        <div class="legend-swatch" style="background: #6ee7b7;"></div>
+        <div class="legend-swatch" style="background: #10b981;"></div>
+        <div class="legend-swatch" style="background: #047857;"></div>
+        <span>All free</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default to upcoming Jan/Feb
+    const now = new Date();
+    const defaultYear = now.getMonth() >= 2 ? now.getFullYear() + 1 : now.getFullYear();
+
+    // Application State
+    let state = {
+      tripName: "Winter Group Trip",
+      year: defaultYear,
+      // Array of { name: string, mask: BigInt } (bits 0..30 = Jan 1..31, bits 31..59 = Feb 1..29)
+      people: []
+    };
+
+    let ui = {
+      selectedPersonIndex: null, // null = Heatmap view, number = show only this person
+      isEditing: false,
+      editingOriginalName: null,
+      draftMask: 0n,
+      isDragging: false,
+      dragTargetValue: true,
+      inspectedDayIdx: null
+    };
+
+    // --- Compact BigInt Bitmask Helpers for URL State ---
+    function toBase36BigInt(mask) {
+      return mask.toString(36);
+    }
+
+    function fromBase36BigInt(str) {
+      let res = 0n;
+      for (const ch of (str || "").toLowerCase()) {
+        const val = parseInt(ch, 36);
+        if (!Number.isNaN(val)) {
+          res = res * 36n + BigInt(val);
+        }
+      }
+      return res;
+    }
+
+    function hasDay(mask, dayIdx) {
+      return (mask & (1n << BigInt(dayIdx))) !== 0n;
+    }
+
+    function setDay(mask, dayIdx, val) {
+      const bit = 1n << BigInt(dayIdx);
+      return val ? (mask | bit) : (mask & ~bit);
+    }
+
+    function countDays(mask) {
+      let count = 0;
+      for (let i = 0; i < 60; i++) {
+        if (hasDay(mask, i)) count++;
+      }
+      return count;
+    }
+
+    // --- URL Hash Serialization (Zero-Backend GitHub Pages Storage) ---
+    function encodeStateToHash() {
+      const params = new URLSearchParams();
+      if (state.tripName.trim()) {
+        params.set("t", state.tripName.trim());
+      }
+      params.set("y", String(state.year));
+      if (state.people.length > 0) {
+        const encodedPeople = state.people
+          .map(p => `${encodeURIComponent(p.name)}:${toBase36BigInt(p.mask)}`)
+          .join(",");
+        params.set("p", encodedPeople);
+      }
+      return "#" + params.toString();
+    }
+
+    function loadStateFromHash() {
+      const rawHash = window.location.hash.replace(/^#/, "");
+      if (!rawHash) return;
+      const params = new URLSearchParams(rawHash);
+      if (params.has("t")) {
+        state.tripName = params.get("t") || "Winter Group Trip";
+      }
+      if (params.has("y")) {
+        const parsedYear = parseInt(params.get("y"), 10);
+        if (parsedYear >= 2024 && parsedYear <= 2035) {
+          state.year = parsedYear;
+        }
+      }
+      if (params.has("p")) {
+        const rawPeople = params.get("p");
+        if (rawPeople) {
+          state.people = rawPeople.split(",").map(entry => {
+            const sep = entry.lastIndexOf(":");
+            if (sep === -1) return null;
+            const name = decodeURIComponent(entry.slice(0, sep)).trim();
+            const mask = fromBase36BigInt(entry.slice(sep + 1));
+            return name ? { name, mask } : null;
+          }).filter(Boolean);
+        }
+      }
+    }
+
+    function syncUrl(showSharePrompt = false) {
+      const newHash = encodeStateToHash();
+      history.replaceState(null, "", newHash);
+      if (showSharePrompt) {
+        document.getElementById("shareBanner").classList.add("visible");
+      }
+    }
+
+    // --- Calendar Math ---
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+    }
+
+    function getDaysInMonth(year, monthIndex) {
+      // monthIndex: 0 = Jan, 1 = Feb
+      if (monthIndex === 0) return 31;
+      return isLeapYear(year) ? 29 : 28;
+    }
+
+    function getMondayFirstOffset(year, monthIndex) {
+      // JS getDay(): 0 = Sun, 1 = Mon ... 6 = Sat -> convert to Mon=0 .. Sun=6
+      const jsDay = new Date(year, monthIndex, 1).getDay();
+      return (jsDay + 6) % 7;
+    }
+
+    function formatDayIdx(dayIdx) {
+      if (dayIdx < 31) {
+        return `Jan ${dayIdx + 1}, ${state.year}`;
+      }
+      return `Feb ${dayIdx - 31 + 1}, ${state.year}`;
+    }
+
+    // Heatmap color interpolation (0 -> 1 ratio)
+    function getHeatmapStyle(count, total) {
+      if (total === 0 || count === 0) {
+        return { bg: "#fafafa", fg: "#111827", border: "#e5e7eb" };
+      }
+      const ratio = count / total;
+      if (ratio <= 0.25) return { bg: "#ecfdf5", fg: "#065f46", border: "#a7f3d0" };
+      if (ratio <= 0.50) return { bg: "#a7f3d0", fg: "#064e3b", border: "#6ee7b7" };
+      if (ratio <= 0.75) return { bg: "#34d399", fg: "#022c22", border: "#10b981" };
+      if (ratio < 1)     return { bg: "#059669", fg: "#ffffff", border: "#047857" };
+      return { bg: "#065f46", fg: "#ffffff", border: "#064e3b" };
+    }
+
+    // --- Rendering ---
+    function renderAll() {
+      document.title = `${state.tripName || "Trip"} — Availability`;
+      document.getElementById("tripNameInput").value = state.tripName;
+      document.getElementById("yearSelect").value = String(state.year);
+      document.getElementById("janTitle").textContent = `January ${state.year}`;
+      document.getElementById("febTitle").textContent = `February ${state.year}`;
+
+      renderParticipants();
+      renderMonthGrid("janGrid", 0, 0);
+      renderMonthGrid("febGrid", 1, 31);
+      renderFilterBanner();
+      renderDayDetail();
+    }
+
+    function renderParticipants() {
+      const container = document.getElementById("participantsPills");
+      container.innerHTML = "";
+
+      const total = state.people.length;
+      document.getElementById("summaryStats").textContent =
+        total === 0 ? "No responses yet" : `${total} ${total === 1 ? "person" : "people"}`;
+
+      // "Everyone (Heatmap)" pill
+      const allPill = document.createElement("div");
+      allPill.className = "pill" + (ui.selectedPersonIndex === null && !ui.isEditing ? " active-all" : "");
+      allPill.textContent = "Everyone (Heatmap)";
+      allPill.onclick = () => {
+        if (ui.isEditing) return;
+        ui.selectedPersonIndex = null;
+        renderAll();
+      };
+      container.appendChild(allPill);
+
+      // Individual person pills
+      state.people.forEach((person, idx) => {
+        const pill = document.createElement("div");
+        const isSelected = ui.selectedPersonIndex === idx && !ui.isEditing;
+        pill.className = "pill" + (isSelected ? " active-person" : "");
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = person.name;
+        pill.appendChild(nameSpan);
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "count-tag";
+        countSpan.textContent = `${countDays(person.mask)}d`;
+        pill.appendChild(countSpan);
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "pill-edit-btn";
+        editBtn.title = `Edit ${person.name}'s dates`;
+        editBtn.textContent = "✎";
+        editBtn.onclick = (e) => {
+          e.stopPropagation();
+          startEditingPerson(idx);
+        };
+        pill.appendChild(editBtn);
+
+        pill.onclick = () => {
+          if (ui.isEditing) return;
+          ui.selectedPersonIndex = ui.selectedPersonIndex === idx ? null : idx;
+          renderAll();
+        };
+
+        container.appendChild(pill);
+      });
+    }
+
+    function renderMonthGrid(gridId, monthIndex, baseOffset) {
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = "";
+
+      const daysCount = getDaysInMonth(state.year, monthIndex);
+      const startOffset = getMondayFirstOffset(state.year, monthIndex);
+
+      // Compute peak count across all 60 days for subtle ring highlight
+      let maxCount = 0;
+      if (state.people.length > 1) {
+        for (let d = 0; d < 60; d++) {
+          let c = 0;
+          for (const p of state.people) if (hasDay(p.mask, d)) c++;
+          if (c > maxCount) maxCount = c;
+        }
+      }
+
+      // Leading empty cells
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        grid.appendChild(empty);
+      }
+
+      // Day cells
+      for (let day = 1; day <= daysCount; day++) {
+        const dayIdx = baseOffset + (day - 1);
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        cell.dataset.dayIdx = String(dayIdx);
+
+        const numEl = document.createElement("span");
+        numEl.className = "day-num";
+        numEl.textContent = String(day);
+        cell.appendChild(numEl);
+
+        if (ui.isEditing) {
+          if (hasDay(ui.draftMask, dayIdx)) {
+            cell.classList.add("edit-selected");
+          }
+          // Pointer handlers for click & drag selection
+          cell.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            ui.isDragging = true;
+            ui.dragTargetValue = !hasDay(ui.draftMask, dayIdx);
+            ui.draftMask = setDay(ui.draftMask, dayIdx, ui.dragTargetValue);
+            renderMonthGrid("janGrid", 0, 0);
+            renderMonthGrid("febGrid", 1, 31);
+          });
+          cell.addEventListener("pointerenter", () => {
+            if (!ui.isDragging) return;
+            ui.draftMask = setDay(ui.draftMask, dayIdx, ui.dragTargetValue);
+            renderMonthGrid("janGrid", 0, 0);
+            renderMonthGrid("febGrid", 1, 31);
+          });
+        } else if (ui.selectedPersonIndex !== null && state.people[ui.selectedPersonIndex]) {
+          // Single person filter view
+          const person = state.people[ui.selectedPersonIndex];
+          if (hasDay(person.mask, dayIdx)) {
+            cell.classList.add("person-yes");
+          } else {
+            cell.classList.add("person-no");
+          }
+        } else {
+          // Group heatmap view
+          const total = state.people.length;
+          let availCount = 0;
+          for (const p of state.people) {
+            if (hasDay(p.mask, dayIdx)) availCount++;
+          }
+          const style = getHeatmapStyle(availCount, total);
+          cell.style.backgroundColor = style.bg;
+          cell.style.color = style.fg;
+          cell.style.borderColor = style.border;
+
+          if (total > 0 && availCount > 0) {
+            const countEl = document.createElement("span");
+            countEl.className = "day-count";
+            countEl.textContent = `${availCount}/${total}`;
+            cell.appendChild(countEl);
+          }
+
+          if (maxCount > 1 && availCount === maxCount) {
+            cell.classList.add("peak-day");
+          }
+        }
+
+        if (!ui.isEditing && ui.inspectedDayIdx === dayIdx) {
+          cell.classList.add("inspected");
+        }
+
+        if (!ui.isEditing) {
+          cell.onclick = () => {
+            ui.inspectedDayIdx = ui.inspectedDayIdx === dayIdx ? null : dayIdx;
+            renderMonthGrid("janGrid", 0, 0);
+            renderMonthGrid("febGrid", 1, 31);
+            renderDayDetail();
+          };
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderFilterBanner() {
+      const banner = document.getElementById("filterBanner");
+      if (!ui.isEditing && ui.selectedPersonIndex !== null && state.people[ui.selectedPersonIndex]) {
+        const person = state.people[ui.selectedPersonIndex];
+        const days = countDays(person.mask);
+        document.getElementById("filterBannerText").innerHTML =
+          `Showing only <strong>${escapeHtml(person.name)}</strong>'s availability (${days} ${days === 1 ? "day" : "days"}).`;
+        banner.classList.add("visible");
+      } else {
+        banner.classList.remove("visible");
+      }
+    }
+
+    function renderDayDetail() {
+      const box = document.getElementById("dayDetail");
+      if (ui.inspectedDayIdx === null || state.people.length === 0) {
+        box.textContent = state.people.length === 0
+          ? "Click '+ Add Availability' to mark your free days, then share the link."
+          : "Click any date on the calendar to see who is free.";
+        return;
+      }
+
+      const free = [];
+      const busy = [];
+      for (const p of state.people) {
+        if (hasDay(p.mask, ui.inspectedDayIdx)) free.push(p.name);
+        else busy.push(p.name);
+      }
+
+      const dateLabel = formatDayIdx(ui.inspectedDayIdx);
+      let html = `<strong>${escapeHtml(dateLabel)}</strong> — `;
+      if (free.length === 0) {
+        html += `Nobody is free yet.`;
+      } else {
+        html += `Free (${free.length}/${state.people.length}): <span class="tag-list">` +
+          free.map(n => `<span class="mini-tag">${escapeHtml(n)}</span>`).join("") +
+          `</span>`;
+      }
+      if (busy.length > 0 && free.length > 0) {
+        html += ` &nbsp;Unavailable: <span class="tag-list">` +
+          busy.map(n => `<span class="mini-tag unavailable">${escapeHtml(n)}</span>`).join("") +
+          `</span>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // --- Editor Actions ---
+    function startAdding() {
+      ui.isEditing = true;
+      ui.editingOriginalName = null;
+      ui.selectedPersonIndex = null;
+      ui.draftMask = 0n;
+      document.getElementById("personNameInput").value = "";
+      document.getElementById("deletePersonBtn").style.display = "none";
+      document.getElementById("editorCard").classList.add("visible");
+      document.getElementById("personNameInput").focus();
+      renderAll();
+    }
+
+    function startEditingPerson(idx) {
+      const person = state.people[idx];
+      if (!person) return;
+      ui.isEditing = true;
+      ui.editingOriginalName = person.name;
+      ui.selectedPersonIndex = null;
+      ui.draftMask = person.mask;
+      document.getElementById("personNameInput").value = person.name;
+      document.getElementById("deletePersonBtn").style.display = "inline-flex";
+      document.getElementById("editorCard").classList.add("visible");
+      renderAll();
+    }
+
+    function stopEditing() {
+      ui.isEditing = false;
+      ui.editingOriginalName = null;
+      ui.isDragging = false;
+      document.getElementById("editorCard").classList.remove("visible");
+      renderAll();
+    }
+
+    function saveDraft() {
+      const rawName = document.getElementById("personNameInput").value.trim();
+      if (!rawName) {
+        document.getElementById("personNameInput").focus();
+        alert("Please enter your name first.");
+        return;
+      }
+
+      // Replace if editing existing or matching case-insensitive name
+      const targetName = ui.editingOriginalName || rawName;
+      const existingIdx = state.people.findIndex(
+        p => p.name.toLowerCase() === targetName.toLowerCase()
+      );
+
+      if (existingIdx !== -1) {
+        state.people[existingIdx] = { name: rawName, mask: ui.draftMask };
+      } else {
+        state.people.push({ name: rawName, mask: ui.draftMask });
+      }
+
+      stopEditing();
+      syncUrl(true);
+      renderAll();
+    }
+
+    function deleteEditingPerson() {
+      if (!ui.editingOriginalName) return;
+      state.people = state.people.filter(
+        p => p.name.toLowerCase() !== ui.editingOriginalName.toLowerCase()
+      );
+      stopEditing();
+      syncUrl(true);
+      renderAll();
+    }
+
+    async function copyShareLink() {
+      syncUrl(false);
+      const url = window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        const btn = document.getElementById("copyLinkBtn");
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = orig), 2000);
+      } catch {
+        prompt("Copy this link to share in your group chat:", url);
+      }
+    }
+
+    // --- Event Listeners & Initialization ---
+    window.addEventListener("pointerup", () => {
+      ui.isDragging = false;
+    });
+
+    window.addEventListener("hashchange", () => {
+      loadStateFromHash();
+      renderAll();
+    });
+
+    document.getElementById("tripNameInput").addEventListener("input", (e) => {
+      state.tripName = e.target.value;
+      document.title = `${state.tripName || "Trip"} — Availability`;
+      syncUrl(false);
+    });
+
+    document.getElementById("yearSelect").addEventListener("change", (e) => {
+      state.year = parseInt(e.target.value, 10);
+      syncUrl(false);
+      renderAll();
+    });
+
+    document.getElementById("addAvailBtn").addEventListener("click", startAdding);
+    document.getElementById("copyLinkBtn").addEventListener("click", copyShareLink);
+    document.getElementById("bannerCopyBtn").addEventListener("click", copyShareLink);
+    document.getElementById("cancelEditBtn").addEventListener("click", stopEditing);
+    document.getElementById("saveAvailBtn").addEventListener("click", saveDraft);
+    document.getElementById("deletePersonBtn").addEventListener("click", deleteEditingPerson);
+
+    document.getElementById("clearSelectionBtn").addEventListener("click", () => {
+      ui.draftMask = 0n;
+      renderMonthGrid("janGrid", 0, 0);
+      renderMonthGrid("febGrid", 1, 31);
+    });
+
+    document.getElementById("selectWeekendsBtn").addEventListener("click", () => {
+      // Toggle all Fridays (5), Saturdays (6), Sundays (0) across Jan & Feb
+      for (let m = 0; m < 2; m++) {
+        const days = getDaysInMonth(state.year, m);
+        const base = m === 0 ? 0 : 31;
+        for (let d = 1; d <= days; d++) {
+          const dow = new Date(state.year, m, d).getDay();
+          if (dow === 5 || dow === 6 || dow === 0) {
+            ui.draftMask = setDay(ui.draftMask, base + d - 1, true);
+          }
+        }
+      }
+      renderMonthGrid("janGrid", 0, 0);
+      renderMonthGrid("febGrid", 1, 31);
+    });
+
+    document.getElementById("resetFilterBtn").addEventListener("click", () => {
+      ui.selectedPersonIndex = null;
+      renderAll();
+    });
+
+    document.getElementById("editFilteredPersonBtn").addEventListener("click", () => {
+      if (ui.selectedPersonIndex !== null) {
+        startEditingPerson(ui.selectedPersonIndex);
+      }
+    });
+
+    // Populate year dropdown (current year - 1 through + 3)
+    const yearSel = document.getElementById("yearSelect");
+    for (let y = defaultYear - 1; y <= defaultYear + 3; y++) {
+      const opt = document.createElement("option");
+      opt.value = String(y);
+      opt.textContent = String(y);
+      yearSel.appendChild(opt);
+    }
+
+    loadStateFromHash();
+    renderAll();
+  </script>
+</body>
+</html>
